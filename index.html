@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeopardy — Informatique</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a1a;
+    --gold: #f5c518;
+    --gold-dark: #c9a000;
+    --blue: #1a1aff;
+    --blue-mid: #1565C0;
+    --blue-light: #42a5f5;
+    --white: #ffffff;
+    --grey: #aaaacc;
+    --card-bg: #1a1a4a;
+    --card-hover: #2a2a6a;
+    --card-done: #0d0d20;
+    --t1: #ff6b6b; /* Zones clavier */
+    --t2: #ffd93d; /* Raccourcis */
+    --t3: #6bcb77; /* Caractères spéciaux */
+    --t4: #4d96ff; /* Mise en page */
+    --e1: #ff6b6b;
+    --e2: #ffd93d;
+    --e3: #6bcb77;
+    --e4: #4d96ff;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow Condensed', sans-serif;
+    background: var(--bg);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 1rem 2rem 0.5rem;
+    background: linear-gradient(180deg, #000033 0%, #0a0a1a 100%);
+    border-bottom: 3px solid var(--gold);
+    position: relative;
+  }
+
+  .header-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 30px rgba(245,197,24,0.5), 0 4px 0 #7a6000;
+    line-height: 1;
+  }
+
+  .header-sub {
+    font-size: 1rem;
+    color: var(--grey);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ── SCORES ── */
+  .scores {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: #000033;
+    flex-wrap: wrap;
+  }
+
+  .score-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    min-width: 130px;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .score-card.buzzing {
+    transform: scale(1.12);
+    box-shadow: 0 0 24px currentColor;
+  }
+
+  .score-card[data-team="1"] { background: rgba(255,107,107,0.15); border-color: var(--e1); }
+  .score-card[data-team="2"] { background: rgba(255,217,61,0.15);  border-color: var(--e2); }
+  .score-card[data-team="3"] { background: rgba(107,203,119,0.15); border-color: var(--e3); }
+  .score-card[data-team="4"] { background: rgba(77,150,255,0.15);  border-color: var(--e4); }
+
+  .score-label {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+  }
+
+  .score-key {
+    font-size: 0.7rem;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+    margin-bottom: 2px;
+  }
+
+  .score-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .score-card[data-team="1"] .score-num { color: var(--e1); }
+  .score-card[data-team="2"] .score-num { color: var(--e2); }
+  .score-card[data-team="3"] .score-num { color: var(--e3); }
+  .score-card[data-team="4"] .score-num { color: var(--e4); }
+
+  /* ── BOARD ── */
+  .board-wrap {
+    padding: 1rem 1.5rem 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .theme-header {
+    padding: 14px 10px;
+    border-radius: var(--radius);
+    text-align: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(1rem, 1.8vw, 1.5rem);
+    letter-spacing: 0.06em;
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70px;
+  }
+
+  .theme-header[data-t="1"] { background: rgba(255,107,107,0.2); color: var(--t1); border: 2px solid var(--t1); }
+  .theme-header[data-t="2"] { background: rgba(255,217,61,0.2);  color: var(--t2); border: 2px solid var(--t2); }
+  .theme-header[data-t="3"] { background: rgba(107,203,119,0.2); color: var(--t3); border: 2px solid var(--t3); }
+  .theme-header[data-t="4"] { background: rgba(77,150,255,0.2);  color: var(--t4); border: 2px solid var(--t4); }
+
+  .q-cell {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 80px;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .q-cell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 60%);
+  }
+
+  .q-cell:hover:not(.done) {
+    background: var(--card-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .q-cell[data-t="1"]:hover:not(.done) { border-color: var(--t1); }
+  .q-cell[data-t="2"]:hover:not(.done) { border-color: var(--t2); }
+  .q-cell[data-t="3"]:hover:not(.done) { border-color: var(--t3); }
+  .q-cell[data-t="4"]:hover:not(.done) { border-color: var(--t4); }
+
+  .q-cell.done {
+    background: var(--card-done);
+    cursor: default;
+    opacity: 0.35;
+  }
+
+  .q-pts {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+    color: var(--gold);
+    text-shadow: 0 2px 8px rgba(245,197,24,0.4);
+    letter-spacing: 0.04em;
+  }
+
+  .q-cell.done .q-pts { color: #333; text-shadow: none; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: linear-gradient(160deg, #0d0d2e 0%, #0a0a1a 100%);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 780px;
+    padding: 2.5rem;
+    position: relative;
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 60px rgba(245,197,24,0.15), 0 24px 80px rgba(0,0,0,0.6);
+    animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes modalIn {
+    from { opacity:0; transform: scale(0.85) translateY(30px); }
+    to   { opacity:1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-pts {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    opacity: 0.8;
+  }
+
+  .modal-theme {
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-question {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--white);
+    margin-bottom: 2rem;
+    border-left: 4px solid var(--gold);
+    padding-left: 1rem;
+  }
+
+  /* Buzzer state */
+  .buzzer-area {
+    background: rgba(255,255,255,0.04);
+    border: 2px dashed rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s;
+  }
+
+  .buzzer-area.buzzed {
+    border-style: solid;
+    border-width: 3px;
+  }
+
+  .buzzer-area[data-buzzed="1"] { background: rgba(255,107,107,0.12); border-color: var(--e1); }
+  .buzzer-area[data-buzzed="2"] { background: rgba(255,217,61,0.12);  border-color: var(--e2); }
+  .buzzer-area[data-buzzed="3"] { background: rgba(107,203,119,0.12); border-color: var(--e3); }
+  .buzzer-area[data-buzzed="4"] { background: rgba(77,150,255,0.12);  border-color: var(--e4); }
+
+  .buzzer-instruction {
+    font-size: 1rem;
+    color: var(--grey);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+  }
+
+  .buzzer-keys {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .key-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .key-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background: #222244;
+    border: 2px solid rgba(255,255,255,0.15);
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.6rem;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 #111130;
+    transition: all 0.1s;
+  }
+
+  .key-btn[data-t="1"] { border-color: var(--e1); color: var(--e1); }
+  .key-btn[data-t="2"] { border-color: var(--e2); color: var(--e2); }
+  .key-btn[data-t="3"] { border-color: var(--e3); color: var(--e3); }
+  .key-btn[data-t="4"] { border-color: var(--e4); color: var(--e4); }
+
+  .key-btn.pressed {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #111130;
+  }
+
+  .key-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--grey);
+  }
+
+  .buzzed-banner {
+    display: none;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+    padding: 0.5rem;
+    animation: pulse 0.5s ease infinite alternate;
+  }
+
+  @keyframes pulse {
+    from { opacity: 0.7; transform: scale(0.98); }
+    to   { opacity: 1;   transform: scale(1.02); }
+  }
+
+  .buzzed-banner.show { display: block; }
+  .buzzed-banner[data-t="1"] { color: var(--e1); }
+  .buzzed-banner[data-t="2"] { color: var(--e2); }
+  .buzzed-banner[data-t="3"] { color: var(--e3); }
+  .buzzed-banner[data-t="4"] { color: var(--e4); }
+
+  /* Answer area */
+  .answer-area {
+    display: none;
+    margin-bottom: 1.5rem;
+  }
+
+  .answer-area.show { display: block; }
+
+  .answer-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .answer-text {
+    background: rgba(245,197,24,0.1);
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1.4;
+  }
+
+  /* Buttons */
+  .modal-btns {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    padding: 10px 24px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-show { background: var(--gold); color: #000; }
+  .btn-show:hover { background: #ffe566; }
+
+  .btn-correct { background: var(--e3); color: #000; }
+  .btn-correct:hover { background: #7ddb88; }
+
+  .btn-wrong { background: #444; color: var(--white); }
+  .btn-wrong:hover { background: #555; }
+
+  .btn-next { background: var(--blue-mid); color: var(--white); }
+  .btn-next:hover { background: #1976d2; }
+
+  .btn-reset-buzz { background: rgba(255,255,255,0.08); color: var(--grey); border: 1px solid rgba(255,255,255,0.15); }
+  .btn-reset-buzz:hover { background: rgba(255,255,255,0.15); color: var(--white); }
+
+  .btn-close-top {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: var(--grey);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-close-top:hover { background: rgba(255,255,255,0.15); color: var(--white); }
+
+  /* ── FINAL SCORE ── */
+  .final-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.97);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .final-overlay.active { display: flex; }
+
+  .final-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(3rem, 8vw, 6rem);
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(245,197,24,0.6);
+    letter-spacing: 0.1em;
+    margin-bottom: 2rem;
+    animation: glow 2s ease infinite alternate;
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 20px rgba(245,197,24,0.4); }
+    to   { text-shadow: 0 0 60px rgba(245,197,24,0.9), 0 0 100px rgba(245,197,24,0.4); }
+  }
+
+  .final-scores {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 3rem;
+  }
+
+  .final-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 2.5rem;
+    border-radius: 16px;
+    border: 3px solid;
+    min-width: 160px;
+    transition: transform 0.3s;
+  }
+
+  .final-card.winner {
+    transform: scale(1.15);
+    box-shadow: 0 0 40px currentColor;
+  }
+
+  .final-card[data-team="1"] { background: rgba(255,107,107,0.15); border-color: var(--e1); color: var(--e1); }
+  .final-card[data-team="2"] { background: rgba(255,217,61,0.15);  border-color: var(--e2); color: var(--e2); }
+  .final-card[data-team="3"] { background: rgba(107,203,119,0.15); border-color: var(--e3); color: var(--e3); }
+  .final-card[data-team="4"] { background: rgba(77,150,255,0.15);  border-color: var(--e4); color: var(--e4); }
+
+  .final-team { font-family: 'Bebas Neue', cursive; font-size: 1.5rem; letter-spacing: 0.1em; }
+  .final-pts  { font-family: 'Bebas Neue', cursive; font-size: 3.5rem; line-height: 1; }
+  .final-pts-label { font-size: 0.8rem; letter-spacing: 0.1em; opacity: 0.7; }
+  .crown { font-size: 2rem; margin-bottom: 0.25rem; }
+
+  .btn-restart {
+    padding: 14px 48px;
+    background: var(--gold);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-restart:hover { background: #ffe566; transform: scale(1.05); }
+
+  /* ── TIMER ── */
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    gap: 14px;
+  }
+
+  .timer-ring {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+  }
+
+  .timer-ring svg {
+    transform: rotate(-90deg);
+    width: 80px;
+    height: 80px;
+  }
+
+  .timer-ring circle {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .timer-bg   { stroke: rgba(255,255,255,0.08); }
+  .timer-arc  {
+    stroke: var(--gold);
+    stroke-dasharray: 220;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear, stroke 0.5s;
+  }
+
+  .timer-arc.warning { stroke: #ff9800; }
+  .timer-arc.danger  { stroke: #f44336; }
+
+  .timer-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.8rem;
+    color: var(--gold);
+    transition: color 0.5s;
+  }
+
+  .timer-num.warning { color: #ff9800; }
+  .timer-num.danger  { color: #f44336; animation: blink 0.5s ease infinite alternate; }
+
+  @keyframes blink {
+    from { opacity: 1; }
+    to   { opacity: 0.4; }
+  }
+
+  .timer-label {
+    font-size: 0.85rem;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .timer-label strong {
+    display: block;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    color: var(--white);
+    letter-spacing: 0.05em;
+  }
+
+  .timer-expired {
+    text-align: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.3rem;
+    color: #f44336;
+    letter-spacing: 0.1em;
+    animation: blink 0.4s ease infinite alternate;
+    margin-bottom: 0.5rem;
+    display: none;
+  }
+
+  .timer-expired.show { display: block; }
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d) ease infinite alternate;
+    opacity: var(--o);
+  }
+
+  @keyframes twinkle {
+    from { opacity: var(--o); }
+    to   { opacity: calc(var(--o) * 0.2); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-title">JEOPARDY INFORMATIQUE</div>
+  <div class="header-sub">Institut de la Sainte Union de Kain · 1ère secondaire</div>
+</div>
+
+<!-- ── SCORES ── -->
+<div class="scores">
+  <div class="score-card" data-team="1">
+    <div class="score-key">Touche A</div>
+    <div class="score-label" style="color:var(--e1)">Équipe 1</div>
+    <div class="score-num" id="score-1">0</div>
+  </div>
+  <div class="score-card" data-team="2">
+    <div class="score-key">Touche B</div>
+    <div class="score-label" style="color:var(--e2)">Équipe 2</div>
+    <div class="score-num" id="score-2">0</div>
+  </div>
+  <div class="score-card" data-team="3">
+    <div class="score-key">Touche C</div>
+    <div class="score-label" style="color:var(--e3)">Équipe 3</div>
+    <div class="score-num" id="score-3">0</div>
+  </div>
+  <div class="score-card" data-team="4">
+    <div class="score-key">Touche D</div>
+    <div class="score-label" style="color:var(--e4)">Équipe 4</div>
+    <div class="score-num" id="score-4">0</div>
+  </div>
+</div>
+
+<!-- ── BOARD ── -->
+<div class="board-wrap">
+  <div class="board" id="board">
+    <!-- Generated by JS -->
+  </div>
+</div>
+
+<!-- ── MODAL QUESTION ── -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="btn-close-top" onclick="closeModal()">✕</button>
+
+    <div class="modal-pts" id="modal-pts">100 PTS</div>
+    <div class="modal-theme" id="modal-theme">Thème</div>
+
+    <!-- Timer -->
+    <div class="timer-wrap">
+      <div class="timer-ring">
+        <svg viewBox="0 0 80 80">
+          <circle class="timer-bg" cx="40" cy="40" r="35"/>
+          <circle class="timer-arc" id="timer-arc" cx="40" cy="40" r="35"/>
+        </svg>
+        <div class="timer-num" id="timer-num">45</div>
+      </div>
+      <div class="timer-label">
+        <strong id="timer-status">En attente du buzzer</strong>
+        45 secondes max par question
+      </div>
+    </div>
+    <div class="timer-expired" id="timer-expired">⏰ TEMPS ÉCOULÉ !</div>
+
+    <div class="modal-question" id="modal-question">Question</div>
+
+    <!-- Buzzer zone -->
+    <div class="buzzer-area" id="buzzer-area">
+      <div class="buzzer-instruction">⌨️ Appuie sur ta touche pour buzzer !</div>
+      <div class="buzzer-keys">
+        <div class="key-badge">
+          <div class="key-btn" data-t="1" id="key-A">A</div>
+          <div class="key-label" style="color:var(--e1)">Équipe 1</div>
+        </div>
+        <div class="key-badge">
+          <div class="key-btn" data-t="2" id="key-B">B</div>
+          <div class="key-label" style="color:var(--e2)">Équipe 2</div>
+        </div>
+        <div class="key-badge">
+          <div class="key-btn" data-t="3" id="key-C">C</div>
+          <div class="key-label" style="color:var(--e3)">Équipe 3</div>
+        </div>
+        <div class="key-badge">
+          <div class="key-btn" data-t="4" id="key-D">D</div>
+          <div class="key-label" style="color:var(--e4)">Équipe 4</div>
+        </div>
+      </div>
+      <div class="buzzed-banner" id="buzzed-banner"></div>
+    </div>
+
+    <!-- Answer -->
+    <div class="answer-area" id="answer-area">
+      <div class="answer-label">✅ Réponse correcte</div>
+      <div class="answer-text" id="answer-text"></div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="modal-btns" id="modal-btns">
+      <button class="btn btn-show" id="btn-show" onclick="showAnswer()">👁 Voir la réponse</button>
+      <button class="btn btn-reset-buzz" id="btn-reset" onclick="resetBuzzer()" style="display:none">🔄 Réinitialiser buzzer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── FINAL SCREEN ── -->
+<div class="final-overlay" id="final">
+  <div class="final-title">🏆 FIN DU JEU !</div>
+  <div class="final-scores" id="final-scores"></div>
+  <button class="btn-restart" onclick="restartGame()">↺ Nouvelle partie</button>
+</div>
+
+<script>
+// ================================================================
+// BANQUE DE QUESTIONS — 4 thèmes × 6 questions
+// ================================================================
+const THEMES = [
+  {
+    id: 1, name: 'Zones du clavier',
+    questions: [
+      { pts:100, q:'Quel est le nom du type de clavier utilisé en Belgique ?', a:'AZERTY' },
+      { pts:200, q:'Le clavier est un périphérique d\'entrée ou de sortie ?', a:'Périphérique d\'entrée' },
+      { pts:300, q:'Comment s\'appellent les touches F1 à F12 ?', a:'Les touches de fonction' },
+      { pts:400, q:'Où se trouve le pavé numérique sur le clavier ?', a:'À droite du clavier' },
+      { pts:500, q:'Nomme les 3 touches de modification du clavier.', a:'Shift (Maj) · Ctrl · Alt Gr' },
+      { pts:600, q:'Quelles touches permettent de naviguer dans un document sans souris ? Donne 2 exemples.', a:'Home, End, Page Up, Page Down (touches de déplacement)' },
+    ]
+  },
+  {
+    id: 2, name: 'Raccourcis clavier',
+    questions: [
+      { pts:100, q:'Quel raccourci permet de copier du texte sélectionné ?', a:'Ctrl + C' },
+      { pts:200, q:'Quel raccourci permet d\'annuler la dernière action ?', a:'Ctrl + Z' },
+      { pts:300, q:'Quel raccourci permet de sauvegarder un document ?', a:'Ctrl + S' },
+      { pts:400, q:'Quel raccourci permet de sélectionner tout le texte d\'un document ?', a:'Ctrl + A' },
+      { pts:500, q:'Dans LibreOffice Writer (version française), quel raccourci applique le gras ?', a:'Ctrl + G' },
+      { pts:600, q:'Donne les raccourcis pour : Couper, Coller et Rétablir.', a:'Couper : Ctrl + X · Coller : Ctrl + V · Rétablir : Ctrl + Y' },
+    ]
+  },
+  {
+    id: 3, name: 'Caractères spéciaux',
+    questions: [
+      { pts:100, q:'Quelle touche permet d\'accéder aux caractères spéciaux en bas à droite d\'une touche ?', a:'Alt Gr' },
+      { pts:200, q:'Comment écrire le symbole @ sur le clavier belge ?', a:'Alt Gr + 2' },
+      { pts:300, q:'Comment écrire le symbole € sur le clavier belge ?', a:'Alt Gr + E' },
+      { pts:400, q:'Comment obtenir le caractère en HAUT d\'une touche ?', a:'Shift (Maj)' },
+      { pts:500, q:'Comment écrire le symbole # sur le clavier belge ?', a:'Alt Gr + 3' },
+      { pts:600, q:'Quelle est la différence entre Backspace et Suppr (Delete) ?', a:'Backspace efface à GAUCHE du curseur · Suppr (Delete) efface à DROITE du curseur' },
+    ]
+  },
+  {
+    id: 4, name: 'Mise en page',
+    questions: [
+      { pts:100, q:'Quelle est la règle d\'or de la mise en forme de caractères ? (dans l\'ordre)', a:'Police → Taille → Reste (gras, italique, couleur…)' },
+      { pts:200, q:'Combien de polices différentes maximum dans un même document ?', a:'2 polices maximum' },
+      { pts:300, q:'À quoi sert l\'italique dans un document ?', a:'Titres d\'œuvres, mots étrangers, citations' },
+      { pts:400, q:'Quelle est la différence entre une police classique et une police fantaisie ? Donne un exemple de chaque.', a:'Classique : sérieuse (Arial, Calibri) · Fantaisie : décorative (Impact, Comic Sans) — uniquement pour les titres d\'affiches' },
+      { pts:500, q:'Pourquoi faut-il sélectionner le texte AVANT d\'appliquer une mise en forme ?', a:'LibreOffice ne sait pas quel texte modifier sans sélection. Le texte sélectionné apparaît en bleu.' },
+      { pts:600, q:'Combien de couleurs maximum dans un document professionnel, et pourquoi ?', a:'2 ou 3 couleurs maximum. Le texte courant doit rester en noir pour garantir la lisibilité.' },
+    ]
+  }
+];
+
+// ================================================================
+// TIMER
+// ================================================================
+const TIMER_MAX = 45;
+const CIRCUMFERENCE = 2 * Math.PI * 35; // r=35 → ~219.9
+let timerInterval = null;
+let timerLeft = TIMER_MAX;
+
+function startTimer() {
+  stopTimer();
+  timerLeft = TIMER_MAX;
+  updateTimerUI();
+  document.getElementById('timer-status').textContent = 'Temps restant';
+  document.getElementById('timer-expired').classList.remove('show');
+
+  timerInterval = setInterval(() => {
+    timerLeft--;
+    updateTimerUI();
+    if (timerLeft <= 0) {
+      stopTimer();
+      onTimerExpired();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function updateTimerUI() {
+  const pct = timerLeft / TIMER_MAX;
+  const offset = CIRCUMFERENCE * (1 - pct);
+
+  const arc = document.getElementById('timer-arc');
+  const num = document.getElementById('timer-num');
+  arc.style.strokeDasharray = CIRCUMFERENCE;
+  arc.style.strokeDashoffset = offset;
+  num.textContent = timerLeft;
+
+  // Color states
+  const isWarning = timerLeft <= 20 && timerLeft > 10;
+  const isDanger  = timerLeft <= 10;
+
+  arc.className = 'timer-arc' + (isDanger ? ' danger' : isWarning ? ' warning' : '');
+  num.className = 'timer-num' + (isDanger ? ' danger' : isWarning ? ' warning' : '');
+}
+
+function onTimerExpired() {
+  buzzingEnabled = false;
+  document.getElementById('timer-status').textContent = 'Temps écoulé !';
+  document.getElementById('timer-expired').classList.add('show');
+
+  // Auto-show answer
+  document.getElementById('modal-btns').innerHTML = `
+    <button class="btn btn-show" onclick="showAnswer()">👁 Voir la réponse</button>
+  `;
+  // Flash the timer ring red
+  const arc = document.getElementById('timer-arc');
+  arc.className = 'timer-arc danger';
+}
+
+
+const scores = { 1:0, 2:0, 3:0, 4:0 };
+const done = new Set(); // "themeIdx-qIdx"
+let currentQ = null;   // { themeIdx, qIdx, pts, q, a }
+let buzzedTeam = null;
+let answerShown = false;
+let buzzingEnabled = false;
+
+const TEAM_NAMES = { 1:'Équipe 1', 2:'Équipe 2', 3:'Équipe 3', 4:'Équipe 4' };
+const KEY_MAP = { 'a':1, 'b':2, 'c':3, 'd':4 };
+const TEAM_COLORS = { 1:'var(--e1)', 2:'var(--e2)', 3:'var(--e3)', 4:'var(--e4)' };
+
+// ================================================================
+// INITIALISATION
+// ================================================================
+function buildBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+
+  THEMES.forEach((theme, ti) => {
+    // Header
+    const hdr = document.createElement('div');
+    hdr.className = 'theme-header';
+    hdr.dataset.t = theme.id;
+    hdr.textContent = theme.name;
+    board.appendChild(hdr);
+  });
+
+  // 6 rows of questions
+  for (let qi = 0; qi < 6; qi++) {
+    THEMES.forEach((theme, ti) => {
+      const q = theme.questions[qi];
+      const key = `${ti}-${qi}`;
+      const cell = document.createElement('div');
+      cell.className = 'q-cell' + (done.has(key) ? ' done' : '');
+      cell.dataset.t = theme.id;
+      cell.dataset.key = key;
+      cell.innerHTML = `<div class="q-pts">${q.pts}</div>`;
+      if (!done.has(key)) {
+        cell.onclick = () => openQuestion(ti, qi);
+      }
+      board.appendChild(cell);
+    });
+  }
+}
+
+// ================================================================
+// MODAL
+// ================================================================
+function openQuestion(ti, qi) {
+  const theme = THEMES[ti];
+  const q = theme.questions[qi];
+  currentQ = { ti, qi, theme: theme.name, pts: q.pts, q: q.q, a: q.a };
+  buzzedTeam = null;
+  answerShown = false;
+  buzzingEnabled = true;
+
+  document.getElementById('modal-pts').textContent = `${q.pts} PTS`;
+  document.getElementById('modal-theme').textContent = theme.name;
+  document.getElementById('modal-question').textContent = q.q;
+  document.getElementById('answer-text').textContent = q.a;
+
+  // Reset UI
+  const buzzerArea = document.getElementById('buzzer-area');
+  buzzerArea.className = 'buzzer-area';
+  buzzerArea.removeAttribute('data-buzzed');
+  document.getElementById('buzzed-banner').className = 'buzzed-banner';
+  document.getElementById('buzzed-banner').textContent = '';
+  document.getElementById('answer-area').className = 'answer-area';
+
+  // Buttons
+  document.getElementById('modal-btns').innerHTML = `
+    <button class="btn btn-show" onclick="showAnswer()">👁 Voir la réponse</button>
+    <button class="btn btn-reset-buzz" onclick="resetBuzzer()" style="display:none" id="btn-reset">🔄 Réinitialiser buzzer</button>
+  `;
+
+  document.getElementById('modal').classList.add('active');
+  startTimer();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+  buzzingEnabled = false;
+  currentQ = null;
+  resetKeyVisuals();
+  stopTimer();
+}
+
+function showAnswer() {
+  answerShown = true;
+  buzzingEnabled = false;
+  stopTimer();
+  document.getElementById('timer-status').textContent = 'Réponse affichée';
+  document.getElementById('answer-area').className = 'answer-area show';
+
+  if (buzzedTeam) {
+    // Show correct/wrong buttons
+    document.getElementById('modal-btns').innerHTML = `
+      <button class="btn btn-correct" onclick="awardPoints(true)">✅ Bonne réponse (+${currentQ.pts})</button>
+      <button class="btn btn-wrong"   onclick="awardPoints(false)">❌ Mauvaise réponse (0)</button>
+    `;
+  } else {
+    // No buzz — just close
+    document.getElementById('modal-btns').innerHTML = `
+      <button class="btn btn-next" onclick="closeAndMark()">Suivant →</button>
+    `;
+  }
+}
+
+function awardPoints(correct) {
+  if (correct && buzzedTeam) {
+    scores[buzzedTeam] += currentQ.pts;
+    updateScoreDisplay(buzzedTeam);
+  }
+  closeAndMark();
+}
+
+function closeAndMark() {
+  const key = `${currentQ.ti}-${currentQ.qi}`;
+  done.add(key);
+  buildBoard();
+  closeModal();
+  checkGameEnd();
+}
+
+function resetBuzzer() {
+  buzzedTeam = null;
+  buzzingEnabled = true;
+  const buzzerArea = document.getElementById('buzzer-area');
+  buzzerArea.className = 'buzzer-area';
+  buzzerArea.removeAttribute('data-buzzed');
+  document.getElementById('buzzed-banner').className = 'buzzed-banner';
+  document.getElementById('buzzed-banner').textContent = '';
+  document.getElementById('timer-expired').classList.remove('show');
+  document.getElementById('modal-btns').innerHTML = `
+    <button class="btn btn-show" onclick="showAnswer()">👁 Voir la réponse</button>
+  `;
+  resetKeyVisuals();
+  startTimer();
+}
+
+// ================================================================
+// BUZZER
+// ================================================================
+document.addEventListener('keydown', e => {
+  if (!buzzingEnabled) return;
+  if (answerShown) return;
+
+  const key = e.key.toLowerCase();
+  const team = KEY_MAP[key];
+  if (!team) return;
+  if (buzzedTeam) return; // already buzzed
+
+  buzzedTeam = team;
+  buzzingEnabled = false;
+  stopTimer();
+  document.getElementById('timer-status').textContent = TEAM_NAMES[team] + ' a buzzé !';
+
+  // Visual feedback key
+  const keyEl = document.getElementById('key-' + e.key.toUpperCase());
+  if (keyEl) keyEl.classList.add('pressed');
+
+  // Buzzer area
+  const buzzerArea = document.getElementById('buzzer-area');
+  buzzerArea.classList.add('buzzed');
+  buzzerArea.dataset.buzzed = team;
+
+  // Banner
+  const banner = document.getElementById('buzzed-banner');
+  banner.textContent = `🎯 ${TEAM_NAMES[team]} a buzzé !`;
+  banner.className = `buzzed-banner show`;
+  banner.dataset.t = team;
+
+  // Score card flash
+  const scoreCard = document.querySelector(`.score-card[data-team="${team}"]`);
+  if (scoreCard) {
+    scoreCard.classList.add('buzzing');
+    setTimeout(() => scoreCard.classList.remove('buzzing'), 1200);
+  }
+
+  // Update buttons
+  document.getElementById('modal-btns').innerHTML = `
+    <button class="btn btn-show" onclick="showAnswer()">👁 Voir la réponse</button>
+    <button class="btn btn-reset-buzz" id="btn-reset" onclick="resetBuzzer()">🔄 Réinitialiser buzzer</button>
+  `;
+});
+
+document.addEventListener('keyup', e => {
+  const keyEl = document.getElementById('key-' + e.key.toUpperCase());
+  if (keyEl) keyEl.classList.remove('pressed');
+});
+
+function resetKeyVisuals() {
+  ['A','B','C','D'].forEach(k => {
+    const el = document.getElementById('key-' + k);
+    if (el) el.classList.remove('pressed');
+  });
+}
+
+// ================================================================
+// SCORES
+// ================================================================
+function updateScoreDisplay(team) {
+  document.getElementById(`score-${team}`).textContent = scores[team];
+}
+
+// ================================================================
+// FIN DE JEU
+// ================================================================
+function checkGameEnd() {
+  const total = THEMES.reduce((s, t) => s + t.questions.length, 0);
+  if (done.size >= total) showFinal();
+}
+
+function showFinal() {
+  const sorted = [1,2,3,4].sort((a,b) => scores[b] - scores[a]);
+  const maxScore = scores[sorted[0]];
+
+  const container = document.getElementById('final-scores');
+  container.innerHTML = '';
+
+  sorted.forEach((team, rank) => {
+    const card = document.createElement('div');
+    card.className = 'final-card' + (scores[team] === maxScore ? ' winner' : '');
+    card.dataset.team = team;
+    card.innerHTML = `
+      ${scores[team] === maxScore ? '<div class="crown">👑</div>' : ''}
+      <div class="final-team">${TEAM_NAMES[team]}</div>
+      <div class="final-pts">${scores[team]}</div>
+      <div class="final-pts-label">points</div>
+    `;
+    container.appendChild(card);
+  });
+
+  document.getElementById('final').classList.add('active');
+}
+
+function restartGame() {
+  [1,2,3,4].forEach(t => { scores[t] = 0; updateScoreDisplay(t); });
+  done.clear();
+  buildBoard();
+  document.getElementById('final').classList.remove('active');
+}
+
+// ================================================================
+// ÉTOILES DE FOND
+// ================================================================
+function buildStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top  = Math.random() * 100 + '%';
+    star.style.setProperty('--o', (Math.random() * 0.6 + 0.1).toFixed(2));
+    star.style.setProperty('--d', (Math.random() * 3 + 1).toFixed(1) + 's');
+    star.style.animationDelay = (Math.random() * 3).toFixed(1) + 's';
+    container.appendChild(star);
+  }
+}
+
+// ================================================================
+// INIT
+// ================================================================
+buildStars();
+buildBoard();
+</script>
+</body>
+</html>
